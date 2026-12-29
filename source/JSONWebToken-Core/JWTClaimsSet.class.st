@@ -139,12 +139,24 @@ JWTClaimsSet >> expirationTime: anObject [
 
 { #category : 'testing' }
 JWTClaimsSet >> hasSameClaims: aDictionary [
-	^ (claims difference: aDictionary) isEmpty
+
+  aDictionary size = claims size ifFalse: [ ^ false ].
+  claims keysAndValuesDo: [ :key :value |
+      ( aDictionary at: key ifAbsent: [ ^ false ] ) = value ifFalse: [ ^ false ] ].
+  ^ true
 ]
 
 { #category : 'testing' }
 JWTClaimsSet >> hasSameElements: anObject [
 	^ anObject hasSameClaims: claims
+]
+
+{ #category : 'comparing' }
+JWTClaimsSet >> hash [
+  "Don't rely on the dictionary's hash: the class holding the claims depends on how they were created,
+   and signatures with the same claims must have the same hash."
+
+  ^ claims keys inject: claims size into: [ :result :key | result bitXor: key hash ]
 ]
 
 { #category : 'accessing' }

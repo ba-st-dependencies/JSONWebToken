@@ -86,6 +86,26 @@ JSONWebTokenTest >> testPadding [
 ]
 
 { #category : 'tests' }
+JSONWebTokenTest >> testHashOfEqualSignatures [
+
+  | signature materialized |
+  signature := JsonWebSignature new.
+  signature
+    algorithmName: 'HS256';
+    payload: ( JWTClaimsSet new
+          at: 'bar' put: 'foo';
+          at: 'admin' put: true;
+          yourself );
+    symmetricKey: 'foobar'.
+
+  materialized := JsonWebSignature materializeCompact: signature compactSerialized key: 'foobar'.
+
+  self
+    assert: signature equals: materialized;
+    assert: signature hash equals: materialized hash
+]
+
+{ #category : 'tests' }
 JSONWebTokenTest >> testRoundtrip [
 	| jws tokenString materialized |
 	
@@ -101,6 +121,51 @@ JSONWebTokenTest >> testRoundtrip [
 
 	self assert: jws equals: materialized
 
+]
+
+{ #category : 'private' }
+JSONWebTokenTest >> signatureWithClaims: claims [
+
+  | claimsSet signature |
+  claimsSet := JWTClaimsSet new.
+  claims do: [ :claim | claimsSet at: claim key put: claim value ].
+  signature := JsonWebSignature new.
+  signature
+    algorithmName: 'HS256';
+    payload: claimsSet;
+    symmetricKey: 'foobar'.
+  ^ signature
+]
+
+{ #category : 'tests' }
+JSONWebTokenTest >> testSignaturesWithDifferentClaimsAreNotEqual [
+
+  | signature |
+  signature := self signatureWithClaims: { 'bar' -> 'foo' }.
+
+  { self signatureWithClaims: { 'bar' -> 'other' } . self signatureWithClaims: { 'baz' -> 'foo' } .
+    self signatureWithClaims: { 'bar' -> 'foo' . 'admin' -> true } } do: [ :another |
+      | materialized |
+      materialized := JsonWebSignature materializeCompact: another compactSerialized key: 'foobar'.
+      self
+        deny: signature = another;
+        deny: another = signature;
+        deny: signature = materialized;
+        deny: materialized = signature
+    ]
+]
+
+{ #category : 'tests' }
+JSONWebTokenTest >> testSignaturesWithDifferentHeadersAreNotEqual [
+
+  | signature another |
+  signature := self signatureWithClaims: { 'bar' -> 'foo' }.
+  another := self signatureWithClaims: { 'bar' -> 'foo' }.
+  another header kid: '1'.
+
+  self
+    deny: signature = another;
+    deny: another = signature
 ]
 
 { #category : 'tests' }

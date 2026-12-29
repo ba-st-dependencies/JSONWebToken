@@ -13,12 +13,17 @@ BaselineOfJSONWebToken >> baseline: spec [
       spec postLoadDoIt: #configureMessageDigestAlgorithms.
       spec baseline: 'NeoJSON' with: [
           spec
-            repository: 'github://ba-st-dependencies/NeoJSON:v20';
+            repository: 'github://ba-st-dependencies/NeoJSON:v21';
             loads: 'Deployment'
         ].
-      spec
-        baseline: 'OpenSSL'
-        with: [ spec repository: 'github://ApptiveGrid/OpenSSL-Pharo:openssl_pharo12/src-st' ].
+      "This baseline doesn't define groups, so list its packages to leave the tests out"
+      spec baseline: 'OpenSSL' with: [
+          spec
+            repository: 'github://ApptiveGrid/OpenSSL-Pharo:openssl_pharo12/src-st';
+            loads:
+              #( 'OpenSSL-Core' 'OpenSSL-BIO' 'OpenSSL-BigNum' 'OpenSSL-RSA' 'OpenSSL-EVP'
+                 'OpenSSL-X509' )
+        ].
       spec
         package: 'JSONWebToken-Core' with: [ spec requires: #( 'NeoJSON' ) ];
         package: 'JSONWebToken-Pharo-Core' with: [ spec requires: #( 'JSONWebToken-Core' ) ];
