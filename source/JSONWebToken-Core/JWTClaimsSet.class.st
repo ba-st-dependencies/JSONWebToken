@@ -139,7 +139,11 @@ JWTClaimsSet >> expirationTime: anObject [
 
 { #category : 'testing' }
 JWTClaimsSet >> hasSameClaims: aDictionary [
-	^ (claims difference: aDictionary) isEmpty
+
+  aDictionary size = claims size ifFalse: [ ^ false ].
+  claims keysAndValuesDo: [ :key :value |
+      ( aDictionary at: key ifAbsent: [ ^ false ] ) = value ifFalse: [ ^ false ] ].
+  ^ true
 ]
 
 { #category : 'testing' }

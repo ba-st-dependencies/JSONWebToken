@@ -55,7 +55,11 @@ JOSEHeader >> beStrict [
 
 { #category : 'testing' }
 JOSEHeader >> hasSameElements: aDictionary [
-	^ (properties difference: aDictionary) isEmpty
+
+  aDictionary size = properties size ifFalse: [ ^ false ].
+  properties keysAndValuesDo: [ :key :value |
+      ( aDictionary at: key ifAbsent: [ ^ false ] ) = value ifFalse: [ ^ false ] ].
+  ^ true
 ]
 
 { #category : 'comparing' }

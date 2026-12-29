@@ -123,6 +123,51 @@ JSONWebTokenTest >> testRoundtrip [
 
 ]
 
+{ #category : 'private' }
+JSONWebTokenTest >> signatureWithClaims: claims [
+
+  | claimsSet signature |
+  claimsSet := JWTClaimsSet new.
+  claims do: [ :claim | claimsSet at: claim key put: claim value ].
+  signature := JsonWebSignature new.
+  signature
+    algorithmName: 'HS256';
+    payload: claimsSet;
+    symmetricKey: 'foobar'.
+  ^ signature
+]
+
+{ #category : 'tests' }
+JSONWebTokenTest >> testSignaturesWithDifferentClaimsAreNotEqual [
+
+  | signature |
+  signature := self signatureWithClaims: { 'bar' -> 'foo' }.
+
+  { self signatureWithClaims: { 'bar' -> 'other' } . self signatureWithClaims: { 'baz' -> 'foo' } .
+    self signatureWithClaims: { 'bar' -> 'foo' . 'admin' -> true } } do: [ :another |
+      | materialized |
+      materialized := JsonWebSignature materializeCompact: another compactSerialized key: 'foobar'.
+      self
+        deny: signature = another;
+        deny: another = signature;
+        deny: signature = materialized;
+        deny: materialized = signature
+    ]
+]
+
+{ #category : 'tests' }
+JSONWebTokenTest >> testSignaturesWithDifferentHeadersAreNotEqual [
+
+  | signature another |
+  signature := self signatureWithClaims: { 'bar' -> 'foo' }.
+  another := self signatureWithClaims: { 'bar' -> 'foo' }.
+  another header kid: '1'.
+
+  self
+    deny: signature = another;
+    deny: another = signature
+]
+
 { #category : 'tests' }
 JSONWebTokenTest >> testUnsecuredJWT [
 
