@@ -13,7 +13,7 @@ BaselineOfJSONWebToken >> baseline: spec [
       spec postLoadDoIt: #configureMessageDigestAlgorithms.
       spec baseline: 'NeoJSON' with: [
           spec
-            repository: 'github://ba-st-dependencies/NeoJSON:v20';
+            repository: 'github://ba-st-dependencies/NeoJSON:v21';
             loads: 'Deployment'
         ].
       spec
