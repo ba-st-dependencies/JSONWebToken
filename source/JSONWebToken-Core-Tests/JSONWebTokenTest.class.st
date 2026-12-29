@@ -86,6 +86,26 @@ JSONWebTokenTest >> testPadding [
 ]
 
 { #category : 'tests' }
+JSONWebTokenTest >> testHashOfEqualSignatures [
+
+  | signature materialized |
+  signature := JsonWebSignature new.
+  signature
+    algorithmName: 'HS256';
+    payload: ( JWTClaimsSet new
+          at: 'bar' put: 'foo';
+          at: 'admin' put: true;
+          yourself );
+    symmetricKey: 'foobar'.
+
+  materialized := JsonWebSignature materializeCompact: signature compactSerialized key: 'foobar'.
+
+  self
+    assert: signature equals: materialized;
+    assert: signature hash equals: materialized hash
+]
+
+{ #category : 'tests' }
 JSONWebTokenTest >> testRoundtrip [
 	| jws tokenString materialized |
 	

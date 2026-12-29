@@ -60,7 +60,10 @@ JOSEHeader >> hasSameElements: aDictionary [
 
 { #category : 'comparing' }
 JOSEHeader >> hash [
-	^ properties hash
+  "Don't rely on the dictionary's hash: the class holding the properties depends on how the header was
+   created, and equal headers must have the same hash."
+
+  ^ properties keys inject: properties size into: [ :result :key | result bitXor: key hash ]
 ]
 
 { #category : 'initialization' }
